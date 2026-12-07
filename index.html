@@ -27,7 +27,6 @@ body{font-size:16px}.crumb{font-size:12px}.eyebrow,.archive-kicker{font-size:11p
 .shell{max-width:none;width:100%;grid-template-columns:238px minmax(0,1fr);margin:0}.main{max-width:none;width:100%;min-width:0;padding:24px clamp(18px,2.4vw,38px)}.sidebar{min-height:100vh}.calendar-card{position:relative;isolation:isolate;overflow:hidden;background:#f7f2e8}.calendar-card>*:not(.calendar-art){position:relative;z-index:1}.calendar-art{position:absolute;inset:42px 0 0;z-index:0;pointer-events:none;overflow:hidden;opacity:.14}.calendar-art-shelf{position:absolute;right:5%;top:8%;width:52%;height:74%;transform:rotate(-3deg);border:9px solid #f4eddd;box-shadow:0 8px 20px #30241935;background:repeating-linear-gradient(90deg,transparent 0 24px,#6d5640 25px 29px),repeating-linear-gradient(0deg,transparent 0 48px,#171310 49px 58px),linear-gradient(110deg,#211b16,#5a4838 60%,#241f1a)}.calendar-art-night{position:absolute;right:8%;top:34%;width:21%;height:36%;transform:rotate(5deg);border:7px solid #f5eddf;box-shadow:0 8px 18px #30241930;background:radial-gradient(circle at 70% 35%,#e8d3a0 0 4px,transparent 5px),repeating-linear-gradient(90deg,#151413 0 13px,#393129 14px 16px)}.calendar-art-note{position:absolute;right:7%;top:5%;padding:10px 13px;background:#d3c4a8;color:#584738;font:italic 11px Georgia,serif;transform:rotate(6deg);box-shadow:0 4px 10px #30241920}.calendar{position:relative}.calendar button{background-color:#fffefa8a}.calendar button.today{background:var(--green)}@media(max-width:800px){.shell{grid-template-columns:190px minmax(0,1fr)}.main{padding:20px 16px}}@media(max-width:580px){.shell{grid-template-columns:1fr}.sidebar{min-height:0}.main{padding:16px 12px}.calendar-art{inset:38px 0 0;opacity:.1}}.day-delete-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.day-delete-tools label{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:12px;color:var(--muted)}.day-delete-tools input{accent-color:var(--green)}.day-select-check{flex:0 0 auto;width:16px;height:16px;accent-color:var(--green)}.day-delete-tools .danger{color:#8d4d3d;border-color:#c8a99a}@media(max-width:520px){.day-delete-tools{gap:5px}.day-delete-tools button{padding:8px;font-size:11px}}
 :root[data-season="december"]{--paper:#D0D0D0;--white:#A8A8A8;--ink:#1A1A1A;--muted:#787878;--line:#A8A8A8;--green:#2E2E2E;--mint:#D0D0D0;--orange:#484848;--blue:#484848;--shadow:0 12px 36px #1a1a1a1a;color-scheme:light}
 :root[data-season="december"] body{background:var(--paper);color:var(--ink)}
-:root[data-season="december"] .shell,:root[data-season="december"] .toast,:root[data-season="december"] .modalback{filter:grayscale(1)}
 </style>
 
 <style>
@@ -110,6 +109,16 @@ body{font-size:16px}.crumb{font-size:12px}.eyebrow,.archive-kicker{font-size:11p
 .month-head button{border:0;background:transparent;box-shadow:none;border-radius:50%;padding:4px 8px;color:var(--ink);}
 .month-head button:hover{background:#e9e0d2;}
 .month-head button:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+</style><style>
+/* Make a user's selected event color visible in the calendar, not just as a faint tint. */
+.calendar .event-ribbon:not(.more){background:color-mix(in srgb,var(--event-color) 60%,#fff);border-left-color:var(--event-color);color:#302623;}
+</style><style>
+/* Let long add/edit dialogs scroll internally while keeping their actions reachable. */
+.modalback{overflow-y:auto;overscroll-behavior:contain;}
+.modal{max-height:calc(100vh - 36px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+@supports(height:100dvh){.modal{max-height:calc(100dvh - 36px);}}
+@media(max-width:580px){.modalback{padding:10px;}.modal{max-height:calc(100vh - 20px);padding:18px;}}
+@supports(height:100dvh){@media(max-width:580px){.modal{max-height:calc(100dvh - 20px);}}}
 </style></head>
 <body><div class="shell">
 <aside class="sidebar"><div class="brand"><img class="brandmark-image" src="./assets/puppy-logo.png?v=round-crop-20261207" alt="" aria-hidden="true"><div><b>GGM</b><small>GGOGGOMA</small></div></div><nav class="nav"><button class="active" data-view="today"><span class="ico">⌂</span><span class="label">오늘</span></button><button data-view="plans"><span class="ico">▦</span><span class="label">계획</span></button><button data-view="review"><span class="ico">◷</span><span class="label">회고</span></button><button data-view="finance"><span class="ico">₩</span><span class="label">가계부</span></button><button data-view="library"><span class="ico">▤</span><span class="label">독서록</span></button></nav></aside>
