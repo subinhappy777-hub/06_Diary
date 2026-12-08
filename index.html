@@ -119,6 +119,155 @@ body{font-size:16px}.crumb{font-size:12px}.eyebrow,.archive-kicker{font-size:11p
 @supports(height:100dvh){.modal{max-height:calc(100dvh - 36px);}}
 @media(max-width:580px){.modalback{padding:10px;}.modal{max-height:calc(100vh - 20px);padding:18px;}}
 @supports(height:100dvh){@media(max-width:580px){.modal{max-height:calc(100dvh - 20px);}}}
+/* December graphite palette based on Graphite Black, Warm Gray, Charcoal, Ash, Mid Charcoal and Silver. */
+:root[data-season="december"]{--paper:#D0D0D0;--white:#A8A8A8;--ink:#1A1A1A;--muted:#484848;--line:#787878;--green:#2E2E2E;--mint:#484848;--orange:#484848;--blue:#1A1A1A;--shadow:0 10px 28px #1a1a1a20;color-scheme:light}
+:root[data-season="december"] body{background:#D0D0D0;color:#1A1A1A}
+:root[data-season="december"] .shell,:root[data-season="december"] .view.active{background:transparent}
+:root[data-season="december"] .sidebar{background:#1A1A1A;color:#D0D0D0;border-color:#484848}
+:root[data-season="december"] .brand,:root[data-season="december"] .brand b,:root[data-season="december"] .brand small{color:#D0D0D0}
+:root[data-season="december"] .nav button{color:#D0D0D0}
+:root[data-season="december"] .nav button.active,:root[data-season="december"] .nav button:hover{background:#484848;color:#D0D0D0}
+:root[data-season="december"] .card,:root[data-season="december"] .calendar-card,:root[data-season="december"] .modal,:root[data-season="december"] .record,:root[data-season="december"] .date-pill,:root[data-season="december"] .daycol{background:#A8A8A8;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .calendar-card{background:#A8A8A8}
+:root[data-season="december"] .calendar button{background-color:#D0D0D0;color:#1A1A1A}
+:root[data-season="december"] .calendar button:hover{background-color:#787878;color:#1A1A1A}
+:root[data-season="december"] .calendar button.today,:root[data-season="december"] .calendar button.today:not(.selected){background:#2E2E2E;color:#D0D0D0}
+:root[data-season="december"] .calendar button.selected{background:#484848;color:#D0D0D0;border-color:#1A1A1A}
+:root[data-season="december"] .calendar button.today .date-number,:root[data-season="december"] .calendar button.today .holiday-name{color:#D0D0D0!important;-webkit-text-fill-color:#D0D0D0!important}
+:root[data-season="december"] .calendar button.holiday-date .date-number,:root[data-season="december"] .calendar button.holiday-date .holiday-name{color:#9e1b1b!important;-webkit-text-fill-color:#9e1b1b!important}
+:root[data-season="december"] .calendar button.today.holiday-date .date-number,:root[data-season="december"] .calendar button.today.holiday-date .holiday-name{color:#ff8c82!important;-webkit-text-fill-color:#ff8c82!important}
+:root[data-season="december"] .weekdays{color:#484848}
+:root[data-season="december"] .month-head button,:root[data-season="december"] .iconbtn,:root[data-season="december"] .secondary{background:#D0D0D0;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .primary{background:#2E2E2E;color:#D0D0D0}
+:root[data-season="december"] .primary:hover{background:#484848}
+:root[data-season="december"] .weather,:root[data-season="december"] .stat,:root[data-season="december"] .study-definition,:root[data-season="december"] .study-period{background:#787878;color:#1A1A1A}
+:root[data-season="december"] .field input,:root[data-season="december"] .field textarea,:root[data-season="december"] .field select,:root[data-season="december"] .tasktools input,:root[data-season="december"] .tasktools select{background:#D0D0D0;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .modalback{background:#1A1A1acc}
+:root[data-season="december"] .calendar-legend,:root[data-season="december"] .calendar-legend span,:root[data-season="december"] .sub,:root[data-season="december"] .taskmeta,:root[data-season="december"] .footer{color:#484848}
+/* December shadows use the same graphite neutrals as the seasonal palette. */
+:root[data-season="december"] .primary{box-shadow:0 5px 12px #1A1A1A35}
+:root[data-season="december"] .card,:root[data-season="december"] .calendar-card{box-shadow:2px 3px 0 #48484855}
+:root[data-season="december"] .modal,:root[data-season="december"] .day-modal{box-shadow:0 18px 65px #1A1A1A55}
+:root[data-season="december"] .shell{box-shadow:0 0 0 1px #787878,0 24px 70px #1A1A1A45}
+:root[data-season="december"] .view.active{box-shadow:0 9px 22px #1A1A1A30}
+:root[data-season="december"] .poster-intro{box-shadow:4px 5px 0 #787878}
+:root[data-season="december"] .nav button.active,:root[data-season="december"] .nav button:hover{box-shadow:inset 2px 0 #D0D0D0}
+:root[data-season="december"] .collage-photo{box-shadow:0 5px 14px #1A1A1A30}
+:root[data-season="december"] .tape-note{box-shadow:1px 2px 5px #1A1A1A30}
+:root[data-season="december"] .calendar-art-shelf{box-shadow:0 8px 20px #1A1A1A35}
+:root[data-season="december"] .calendar-art-night{box-shadow:0 8px 18px #1A1A1A35}
+:root[data-season="december"] .calendar-art-note{box-shadow:0 4px 10px #1A1A1A30}
+/* Keep December copy and notice panels within the graphite palette. */
+:root[data-season="december"] .notice,:root[data-season="december"] .notice-bottom{background:#A8A8A8;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .notice strong,:root[data-season="december"] .notice p,:root[data-season="december"] .notice-bottom strong,:root[data-season="december"] .notice-bottom p{color:#1A1A1A}
+:root[data-season="december"] .view.active h1,:root[data-season="december"] .view.active h2,:root[data-season="december"] .view.active h3,:root[data-season="december"] .view.active h4{color:#1A1A1A}
+:root[data-season="december"] .view.active .sub,:root[data-season="december"] .view.active .muted,:root[data-season="december"] .view.active label{color:#484848}
+:root[data-season="december"] .view.active .calendar button.holiday-date .date-number,:root[data-season="december"] .view.active .calendar button.holiday-date .holiday-name{color:#9e1b1b!important;-webkit-text-fill-color:#9e1b1b!important}
+:root[data-season="december"] .view.active .calendar button.today.holiday-date .date-number,:root[data-season="december"] .view.active .calendar button.today.holiday-date .holiday-name{color:#ff8c82!important;-webkit-text-fill-color:#ff8c82!important}
+:root[data-season="december"] .week-goal-note{background:#787878;color:#1A1A1A;border-color:#484848}
+:root[data-season="december"] .plan-day{background:#D0D0D0;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .plan-day.today{background:#2E2E2E;color:#D0D0D0;border-color:#1A1A1A}
+:root[data-season="december"] .plan-day.today *{color:#D0D0D0}
+:root[data-season="december"] .budget-summary{background:#A8A8A8;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .budget-summary>div{background:#D0D0D0;color:#1A1A1A;border-color:#787878}
+:root[data-season="december"] .calendar-legend i{background:#484848}
+/* Editorial grayscale redesign. Layout, markup and interactions remain unchanged. */
+:root{--paper:#C7D2DD;--white:#F7F9FB;--ink:#342626;--muted:#675D60;--line:#A9B8C4;--green:#342626;--mint:#DCE4EB;--orange:#514142;--blue:#514142;--shadow:0 8px 22px #34262618;color-scheme:light}
+:root[data-season="december"]{--paper:#C7D2DD;--white:#F7F9FB;--ink:#342626;--muted:#675D60;--line:#A9B8C4;--green:#342626;--mint:#DCE4EB;--orange:#514142;--blue:#514142;--shadow:0 8px 22px #34262618;color-scheme:light}
+body{background:#C7D2DD;color:#342626;font-family:'Pretendard','SUIT Variable','Noto Sans KR',sans-serif}
+.shell,.view.active{background:transparent;box-shadow:none;border-color:#A9B8C4;color:#342626}
+.sidebar{background:#342626;color:#DCE4EB;border-color:#514142}
+.brand,.brand b,.brand small{color:#DCE4EB}
+.nav button{color:#DCE4EB;border-radius:2px}
+.nav button.active,.nav button:hover{background:#514142;color:#F7F9FB;box-shadow:inset 2px 0 #DCE4EB}
+.main{color:#342626}
+.crumb,.hero p,.sub,.taskmeta,.footer{color:#675D60}
+.date-pill{background:#DCE4EB;color:#342626;border:1px solid #7D8D99;border-radius:2px}
+.hero h1,.view.active h1,.view.active h2,.view.active h3,.view.active h4{color:#342626;font-family:'DM Sans','Noto Sans KR',sans-serif;font-weight:700;letter-spacing:normal}
+.hero h1,.view.active h1{font-size:29px;letter-spacing:-1px}
+.card-head h2{font-family:'DM Sans','Noto Sans KR',sans-serif;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.eyebrow{color:#514142;letter-spacing:1.7px}
+.card,.calendar-card,.week-card,.week-goals,.record,.daycol,.plan-day,.modal{background:#F7F9FB;color:#342626;border:1px solid #A9B8C4;border-radius:2px;box-shadow:none}
+.card{padding:20px}
+.card-head{border-bottom:1px solid #A9B8C4;padding-bottom:10px;margin-bottom:14px}
+.card-head h2{font-family:'DM Sans','Noto Sans KR',sans-serif;color:#342626;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.month-head{border-bottom:1px solid #7D8D99;padding-bottom:10px}
+.month-head button,.iconbtn,.secondary{background:#F7F9FB;color:#342626;border:1px solid #7D8D99;border-radius:2px;box-shadow:none}
+.primary{background:#342626;color:#F7F9FB;border:1px solid #342626;border-radius:2px;box-shadow:none}
+.primary:hover{background:#514142;color:#F7F9FB}
+.calendar-card{background:#E9EFF4;border-color:#7D8D99}
+.weekdays{color:#675D60}
+.calendar button{background:#F7F9FB;color:#342626;border:1px solid #DCE4EB;border-radius:2px}
+.calendar button:hover{background:#DCE4EB;color:#342626}
+.calendar button.selected,.calendar button.today,.calendar button.today:not(.selected){background:#342626;color:#F7F9FB;border-color:#342626}
+.calendar button.today .date-number,.calendar button.today .holiday-name{color:#F7F9FB!important;-webkit-text-fill-color:#F7F9FB!important}
+.calendar button.holiday-date .date-number,.calendar button.holiday-date .holiday-name{color:#9e1b1b!important;-webkit-text-fill-color:#9e1b1b!important}
+.calendar button.today.holiday-date .date-number,.calendar button.today.holiday-date .holiday-name{color:#ff8c82!important;-webkit-text-fill-color:#ff8c82!important}
+.calendar .event-ribbon:not(.more){border-radius:0;color:#342626}
+.calendar-legend{color:#675D60}.calendar-legend i{background:#514142}
+.week-goal-note,.weather,.study-definition,.study-period,.study-change,.budget-summary{background:#DCE4EB;color:#342626;border-color:#7D8D99;border-radius:2px}
+.plan-day{background:#F7F9FB;color:#342626;border-color:#A9B8C4}
+.plan-day.today{background:#342626;color:#F7F9FB;border-color:#342626}
+.plan-day.today *{color:#F7F9FB}
+.budget-summary>div,.stat{background:#C7D2DD;color:#342626;border:1px solid #A9B8C4;border-radius:2px}
+.stat button,.statgrid button{color:#342626}
+.goal,.taskrow,.reviewline,.study-observation{border-color:#B4C0C9}
+.badge,.progress,.progress i{border-radius:2px}
+.badge{background:#DCE4EB;color:#342626}.badge.high{background:#514142;color:#F7F9FB}
+.day-task,.week-task-line,.plan-item{color:#342626}
+.day-task{border-left-color:var(--event-color)}
+.notice,.notice-bottom{background:#DCE4EB;color:#342626;border:1px solid #A9B8C4;border-left:3px solid #514142;border-radius:2px}
+.notice strong,.notice p,.notice-bottom strong,.notice-bottom p{color:#342626}
+.tabs{border-color:#A9B8C4}.tab{color:#675D60}.tab.active{color:#342626;border-bottom-color:#342626}
+.field label{color:#514142}.field input,.field textarea,.field select,.tasktools input,.tasktools select,#reflection{background:#F7F9FB;color:#342626;border:1px solid #7D8D99;border-radius:2px}
+.modalback{background:#34262699}.modal{background:#E9EFF4;border-color:#7D8D99;box-shadow:none}.modal h2{color:#342626}.modal p{color:#675D60}.actions .secondary{background:#E9EFF4}
+.toast{background:#342626;color:#F7F9FB;border-radius:2px}
+.calendar-art{filter:grayscale(1);opacity:.08}
+/* Unified cool-brown and clear-sky surfaces. Text colors intentionally inherit existing rules. */
+:root{--cb-brown:#342626;--cb-sky:#C7D2DD;--cb-soft:#DCE4EB;--cb-panel:#E9EFF4;--cb-paper:#F7F9FB;--cb-line:#A9B8C4;--cb-mid:#7D8D99;--cb-shadow:#34262624}
+body{background:var(--cb-sky)!important}
+.sidebar{background:var(--cb-brown)!important;border-color:#514142!important}
+.nav button.active,.nav button:hover{background:#514142!important}
+.date-pill,.week-goal-note,.weather,.study-definition,.study-period,.study-change,.budget-summary,.notice,.notice-bottom,.badge,.progress{background:var(--cb-soft)!important;border-color:var(--cb-line)!important}
+.card,.calendar-card,.week-card,.week-goals,.record,.daycol,.plan-day,.modal,.study-card,.media-record,.media-cover,.media-review,.study-result,.study-comparison,.study-reset-list{background:var(--cb-panel)!important;border-color:var(--cb-line)!important;box-shadow:0 5px 16px var(--cb-shadow)!important}
+.calendar-card{background:var(--cb-panel)!important}
+.calendar button,.field input,.field textarea,.field select,.tasktools input,.tasktools select,#reflection,.secondary,.iconbtn,.month-head button{background:var(--cb-paper)!important;border-color:var(--cb-mid)!important;box-shadow:none!important}
+.calendar button:hover{background:var(--cb-soft)!important}
+.calendar button.selected,.calendar button.today,.calendar button.today:not(.selected),.plan-day.today,.primary,.badge.high,.toast{background:var(--cb-brown)!important;border-color:var(--cb-brown)!important}
+.budget-summary>div,.stat,.goal,.taskrow,.reviewline,.study-observation,.day-task,.week-task-line,.plan-item{background:var(--cb-soft)!important;border-color:var(--cb-line)!important}
+.card-head,.month-head,.tabs,.goal,.taskrow,.reviewline,.study-observation,.day-task,.week-task-line,.plan-item{border-color:var(--cb-line)!important}
+.modalback{background:#34262699!important}
+.month-head button:hover,.iconbtn:hover,.secondary:hover{background:var(--cb-soft)!important}
+.calendar-art-shelf,.calendar-art-night,.calendar-art-note{box-shadow:0 6px 16px var(--cb-shadow)!important}
+/* Compact phone navigation: keep the same destinations in a small horizontal rail. */
+@media(max-width:580px){
+  .shell{grid-template-columns:minmax(0,1fr);}
+  .sidebar{min-height:0;min-width:0;padding:clamp(7px,2.4vw,12px);gap:clamp(6px,2vw,10px);flex-direction:row;align-items:center;justify-content:space-between;border-right:0;border-bottom:0;border-top:1px solid #514142;}
+  .brand{padding:0;gap:0;flex:0 0 auto;}
+  .brandmark-image{width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px);flex:0 0 clamp(30px,9vw,40px);}
+  .brand>div{display:none;}
+  .nav{display:flex;flex:1;min-width:0;justify-content:flex-end;gap:clamp(2px,1.2vw,7px);}
+  .nav button{width:clamp(32px,9.4vw,42px);height:clamp(32px,9.4vw,42px);min-width:0;flex:0 1 42px;padding:0;justify-content:center;border-radius:2px;}
+  .nav .ico{width:auto;font-size:clamp(13px,4vw,17px);}
+  .main{min-width:0;padding:clamp(10px,3vw,16px) clamp(8px,2.8vw,12px);}
+}
+/* Two-tone finish for the archive band and calendar entries. */
+.view.active:before{content:''!important;background:#C7D2DD!important}
+.calendar .event-ribbon:not(.more){background:#C7D2DD!important;border-left-color:#342626!important}
+/* Recolor the sidebar dividers with the clear-sky slate tone. */
+.nav button{border-bottom-color:#7D8D99!important}
+/* Keep the date label while removing its chip styling. */
+.date-pill{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.top{border-bottom:0!important}
+.top .crumb{display:none!important}
+.top{justify-content:flex-end;margin-bottom:6px!important;padding-bottom:0!important}
+.month-head button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.month-head button:hover{background:transparent!important}
+.card,.calendar-card,.week-card,.week-goals,.record,.daycol,.plan-day,.modal,.study-card,.media-record,.study-result,.study-comparison,.study-reset-list,.budget-summary,.weather,.notice,.notice-bottom,.week-goal-note{border-radius:14px!important}
+.calendar button,.stat,.badge,.progress,.taskrow,.day-task,.goal,.week-task-line,.plan-item,.event-ribbon,.media-cover,.media-review,.study-definition,.study-period,.study-change{border-radius:9px!important}
+.field input,.field textarea,.field select,.tasktools input,.tasktools select,#reflection,.primary,.secondary,.iconbtn{border-radius:8px!important}
+#view-today>.hero{display:none!important}
+.calendar .event-ribbon:not(.more){background:color-mix(in srgb,var(--event-color) 48%,#F7F9FB)!important;border-left-color:var(--event-color)!important;color:#342626!important}
 </style></head>
 <body><div class="shell">
 <aside class="sidebar"><div class="brand"><img class="brandmark-image" src="./assets/puppy-logo.png?v=round-crop-20261207" alt="" aria-hidden="true"><div><b>GGM</b><small>GGOGGOMA</small></div></div><nav class="nav"><button class="active" data-view="today"><span class="ico">⌂</span><span class="label">오늘</span></button><button data-view="plans"><span class="ico">▦</span><span class="label">계획</span></button><button data-view="review"><span class="ico">◷</span><span class="label">회고</span></button><button data-view="finance"><span class="ico">₩</span><span class="label">가계부</span></button><button data-view="library"><span class="ico">▤</span><span class="label">독서록</span></button></nav></aside>
