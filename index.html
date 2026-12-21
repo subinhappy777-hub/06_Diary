@@ -288,12 +288,156 @@ body{background:var(--cb-sky)!important}
 #view-journal .journal-spread:after{width:1px;background:var(--cb-line);box-shadow:none}
 #view-journal .journal-page:first-child{border-right:0}
 #view-journal .journal-page{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(2.2em - 1px),var(--cb-line) calc(2.2em - 1px),var(--cb-line) 2.2em)}
-</style></head>
+</style><style id="uniform-view-spacing">
+/* Keep the inset between the frame and content equal on every side. */
+.view.active {
+  --view-inset: clamp(10px, 1.6vw, 20px);
+  padding: var(--view-inset) !important;
+}
+.view.active::before {
+  display: none !important;
+}
+</style>
+<style id="concentric-view-corners">.view.active{border-radius:calc(14px + var(--view-inset, 16px) + 6px)!important}</style>
+<style id="calendar-space-bottom-navigation">
+/* Move navigation below the content when the sidebar crowds the calendar. */
+@media (max-width: 1350px) {
+  .shell {
+    display: block !important;
+    min-height: 100vh;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .sidebar {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    width: 100% !important;
+    height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 20 !important;
+  }
+  .sidebar .brand, .sidebar .side-bottom, .sidebar .quote { display: none !important; }
+  .sidebar .nav {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+  }
+  .sidebar .nav button {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 42px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  .sidebar .nav .label { display: none !important; }
+  .sidebar .nav .ico { width: auto !important; text-align: center; }
+}
+</style>
+<style id="square-month-dates">
+#view-today .calendar button {
+  box-sizing: border-box !important;
+  width: calc(100% - 2px) !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 1px !important;
+  align-self: start;
+  overflow: hidden;
+}
+</style>
+<style id="rounded-navigation">.sidebar .nav button{border-radius:14px!important}.sidebar .nav button:focus-visible{outline-offset:2px}</style>
+<style id="readable-weekdays">#view-today .weekdays{font-size:clamp(12px,1.2vw,16px)!important;font-weight:600;line-height:1.4;color:#51484b!important}</style>
+<style>#selectedDateLabel:empty{display:none}</style>
+<style id="compact-day-card-top">#view-today .month-layout>.col>.card{padding-top:8px!important}#view-today .month-layout>.col>.card .card-head{margin-top:0!important}</style>
+<style id="hide-top-date">.main>.top{display:none!important}</style>
+<style id="journal-aligned-rules">
+#view-journal .journal-page {
+  --writing-line: 34px;
+  padding-block: 16px !important;
+  line-height: var(--writing-line) !important;
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--writing-line) - 7px),
+    var(--cb-line) calc(var(--writing-line) - 7px),
+    var(--cb-line) calc(var(--writing-line) - 6px),
+    transparent calc(var(--writing-line) - 6px), transparent var(--writing-line)) !important;
+  background-origin: content-box !important;
+  background-clip: content-box !important;
+  background-position: 0 0 !important;
+  background-attachment: local !important;
+}
+#view-journal .journal-page * {
+  line-height: inherit !important;
+}
+</style>
+<style id="journal-first-line-alignment">#view-journal .journal-page{padding-top:0!important;--writing-line:34px}#view-journal .journal-page:focus{caret-color:var(--ink)}</style>
+<style id="journal-caret-baseline">
+#view-journal .journal-page {
+  --rule-bottom: 7px;
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0, transparent calc(var(--writing-line) - var(--rule-bottom)),
+    var(--cb-line) calc(var(--writing-line) - var(--rule-bottom)),
+    var(--cb-line) calc(var(--writing-line) - var(--rule-bottom) + 1px),
+    transparent calc(var(--writing-line) - var(--rule-bottom) + 1px),
+    transparent var(--writing-line)) !important;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  function alignJournalRules() {
+    document.querySelectorAll('#view-journal .journal-page').forEach(page => {
+      if (!page.getClientRects().length) return;
+      const css = getComputedStyle(page);
+      const line = parseFloat(css.lineHeight);
+      if (!Number.isFinite(line)) return;
+      const probe = document.createElement('div');
+      Object.assign(probe.style, {
+        position:'fixed', visibility:'hidden', pointerEvents:'none',
+        left:'0', top:'0', padding:'0', margin:'0', border:'0',
+        fontFamily:css.fontFamily, fontSize:css.fontSize,
+        fontWeight:css.fontWeight, fontStyle:css.fontStyle,
+        lineHeight:css.lineHeight, whiteSpace:'pre'
+      });
+      const sample = document.createTextNode('가Ag');
+      probe.appendChild(sample);
+      document.body.appendChild(probe);
+      const range = document.createRange();
+      range.selectNodeContents(sample);
+      const bottom = range.getBoundingClientRect().bottom - probe.getBoundingClientRect().top;
+      probe.remove();
+      if (bottom > 0) page.style.setProperty('--rule-bottom', Math.max(1, Math.min(line - 1, line - bottom - 1)) + 'px');
+    });
+  }
+  let pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; alignJournalRules(); });
+  }
+  const observer = new ResizeObserver(schedule);
+  document.querySelectorAll('#view-journal .journal-page').forEach(page => observer.observe(page));
+  window.addEventListener('resize', schedule);
+  if (document.fonts) document.fonts.ready.then(schedule);
+  schedule();
+});
+</script>
+</head>
 <body><div class="shell">
 <aside class="sidebar"><div class="brand"><img class="brandmark-image" src="./assets/puppy-logo.png?v=round-crop-20261207" alt="" aria-hidden="true"><div><b>GGM</b><small>GGOGGOMA</small></div></div><nav class="nav"><button class="active" data-view="today"><span class="ico">⌂</span><span class="label">오늘</span></button><button data-view="plans"><span class="ico">▦</span><span class="label">계획</span></button><button data-view="journal"><span class="ico">✎</span><span class="label">기록</span></button><button data-view="review"><span class="ico">◷</span><span class="label">회고</span></button><button data-view="finance"><span class="ico">₩</span><span class="label">가계부</span></button><button data-view="library"><span class="ico">▤</span><span class="label">독서록</span></button></nav></aside>
 <main class="main"><div class="top"><span class="crumb">나의 공간　/　<span id="crumb">오늘</span></span><span class="date-pill" id="todayLabel"></span></div>
 <section class="view active" id="view-today"><div class="hero"><div><div class="eyebrow">MONDAY, A FRESH START</div><h1 class="greeting-title" lang="en">A Good Day,<br> One Step at a Time</h1><p>계획을 세우고, 실행하고, 나만의 속도를 돌아봐요.</p></div></div>
-<div class="month-layout"><div class="card calendar-card"><div class="month-head"><div class="month-controls"><button aria-label="이전 달" onclick="changeMonth(-1)">‹</button><strong id="monthLabel"></strong><button aria-label="다음 달" onclick="changeMonth(1)">›</button></div></div><div class="weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="calendar" id="calendar"></div><div class="calendar-legend"><i></i> 일정 있음 <span>날짜를 눌러 일정 확인 · 과거와 미래 날짜도 선택 가능</span></div></div><div class="col"><div class="card"><div class="card-head"><div><h2 id="selectedDayTitle">선택한 날짜 일정</h2><span class="sub" id="selectedDateLabel"></span></div><button class="primary" aria-label="일정 추가" title="일정 추가" onclick="openTask(null,'event')">+</button></div><div id="dayTasks"></div></div><div class="card"><div class="card-head"><h2>이번 달 목표</h2><button class="iconbtn" aria-label="이번 달 목표 추가" title="이번 달 목표 추가" onclick="openPlan()">+</button></div><div class="goal-list" id="goals"></div></div><div class="weather"><div><small>오늘의 날씨</small><br><b>나만의 페이스</b></div><span class="sun">☀</span></div></div></div><div class="footer">계획한 만큼보다, 이어온 만큼을 기억하기.</div></section>
+<div class="month-layout"><div class="card calendar-card"><div class="month-head"><div class="month-controls"><button aria-label="이전 달" onclick="changeMonth(-1)">‹</button><strong id="monthLabel"></strong><button aria-label="다음 달" onclick="changeMonth(1)">›</button></div></div><div class="weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="calendar" id="calendar"></div><div class="calendar-legend"><i></i> 일정 있음 <span>날짜를 눌러 일정 확인 · 과거와 미래 날짜도 선택 가능</span></div></div><div class="col"><div class="card"><div class="card-head"><div><h2 id="selectedDayTitle">선택한 날짜 일정</h2><span class="sub" id="selectedDateLabel"></span></div><button class="primary" aria-label="일정 추가" title="일정 추가" onclick="openTask(null,'event')">+</button></div><div id="dayTasks"></div></div><div class="card"><div class="card-head"><h2>이번 달 목표</h2><button class="iconbtn" aria-label="이번 달 목표 추가" title="이번 달 목표 추가" onclick="openPlan()">+</button></div><div class="goal-list" id="goals"></div></div><div class="weather"><div><small>오늘의 날씨</small><br><b>나만의 페이스</b></div><span class="sun">☀</span></div></div></div></section>
 <section class="view" id="view-plans"><div class="hero"><div><div class="eyebrow">WEEKLY PLAN</div><h1>이번 주의 계획</h1><p>한 주의 목표와 요일별 할 일을 한눈에 정리해요.</p></div></div><div class="plan-board"><aside class="card week-goals"><div class="card-head"><h2>이번 주 목표</h2><button class="iconbtn" onclick="addWeekGoal()">＋</button></div><div id="weekGoals"></div></aside><div class="card week-card"><div class="card-head"><h2>요일별 계획</h2><div class="week-arrows"><button class="iconbtn" onclick="changePlanWeek(-1)">‹</button><span id="planWeekLabel" class="sub"></span><button class="iconbtn" onclick="changePlanWeek(1)">›</button></div></div><div class="plan-week-grid" id="planWeekGrid"></div><div class="plan-status-legend">□ 준비　✓ 완료　△ 진행 중　× 미실행 · 박스를 눌러 상태 변경</div></div></div></section><section class="view" id="view-review"><div class="hero"><div><div class="eyebrow">SEE</div><h1>돌아보면, 다음이 보여요</h1></div><button class="primary" onclick="exportData()">↓ 데이터 내보내기</button></div><div class="grid"><div class="card"><div class="card-head"><h2>이번 주 돌아보기</h2></div><div class="statgrid" id="stats"></div><div class="card-head" style="margin:20px 0 10px"><h2>예상과 실제</h2></div><div class="reviewline"><span>예상 시간</span><b id="expected">0분</b></div><div class="reviewline"><span>실제 시간</span><b id="actual">0분</b></div><div class="reviewline"><span>차이</span><b class="delta" id="difference">0분</b></div><div class="card-head" style="margin:20px 0 10px"><h2>다음 계획에 반영할 점</h2><button class="iconbtn" onclick="saveReflection()">저장</button></div><textarea id="reflection" placeholder="예: 집중이 잘 되는 오전 시간에 어려운 일을 먼저 배치하기" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:72px"></textarea></div><div class="card"><div class="card-head"><h2>최근 실행 기록</h2></div><div class="records" id="runs"></div></div></div><div class="card habit-tracker"><div class="card-head habit-header"><h2>Habit Tracker</h2><label class="habit-date-control" for="habitDate">기록 날짜 <input id="habitDate" type="date" onchange="renderHabitTracker()"></label></div><div class="habit-add-row"><input id="habitName" type="text" maxlength="48" placeholder="추가할 습관 이름" onkeydown="if(event.key==='Enter'){event.preventDefault();addHabit()}"><button type="button" class="iconbtn habit-add-button" aria-label="습관 추가" title="습관 추가" onclick="addHabit()">＋</button></div><div id="habitList" class="habit-list"></div><div class="habit-chart-heading"><h3>최근 14일 달성 그래프</h3><strong id="habitChartSummary"></strong></div><div id="habitChart" class="habit-chart" role="img" aria-label="최근 14일 습관 달성 그래프"></div></div></section>
 <section class="view" id="view-journal"><div class="hero"><div><div class="eyebrow">DAILY JOURNAL</div><h1>기록</h1></div></div><div class="journal-toolbar"><label class="journal-tool"><span>글자 크기</span><select id="journalSize" onchange="applyJournalSelectionStyle('fontSize',this.value)"><option value="14">14</option><option value="16" selected>16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option></select></label><label class="journal-tool"><span>글자 색</span><input id="journalColor" type="color" value="#342626" aria-label="글자 색" onchange="applyJournalSelectionStyle('color',this.value)"></label><button type="button" class="journal-tool journal-bold-tool" aria-label="선택한 글자 굵게" title="드래그한 글자 굵게/해제" onmousedown="event.preventDefault()" onclick="toggleJournalBold()"><b>B</b></button><label class="journal-tool"><span>글자 폰트</span><select id="journalFont" onchange="handleJournalFontChange(this)"><option value="Noto Sans KR">고딕</option><option value="Noto Serif KR">명조</option><option value="Onulip Park Dahyun">손글씨</option><option value="Continuous">연속체</option><option value="__add_font__">폰트 추가</option></select></label><input id="journalFontFile" type="file" accept=".woff,.woff2,.ttf,.otf" hidden onchange="importJournalFont(this.files?.[0]);this.value=''" ><button class="primary journal-save" onclick="saveJournal()">일기 저장</button></div><div class="card journal-shell"><div class="journal-heading"><div><span class="journal-caption">오늘의 기록</span><input class="journal-date" id="journalDate" type="date" onchange="changeJournalDate(this.value)"></div><input class="journal-title" id="journalTitle" type="text" maxlength="80" placeholder="오늘의 제목을 적어보세요"></div><div class="journal-spread"><div class="journal-page" id="journalLeft" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="오늘 하루를 적어보세요..."></div><div class="journal-page" id="journalRight" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="기억하고 싶은 순간을 이어서 적어보세요..."></div></div><section class="journal-photo-section" aria-label="일기 사진"><div class="journal-photo-actions"><button type="button" class="journal-tool journal-photo-add" onclick="document.getElementById('journalPhotoInput').click()">＋ 사진 추가</button><input id="journalPhotoInput" type="file" accept="image/*" multiple hidden onchange="addJournalPhotos(this.files);this.value=''" ></div><div id="journalPhotos" class="journal-photo-grid"></div></section></div><div class="card journal-archive"><div class="card-head"><h2>저장한 일기</h2></div><div id="journalArchive"></div></div></section><section class="view" id="view-finance"><div class="hero"><div><div class="eyebrow">MONTHLY FINANCE</div><h1>가계부</h1></div></div><div class="card"><div class="card-head"><h2>이번 달 지출</h2><span class="sub" id="spendTotal">이번 달 0원</span></div><div id="budgetPanel"></div><div id="expenses"></div></div></section><section class="view" id="view-library"><div class="hero"><div><div class="eyebrow">READING & MEDIA ARCHIVE</div><h1>독서록</h1><p>책과 영화, 드라마에서 기억하고 싶은 것을 모아요.</p></div><button class="primary" onclick="openExtra('media')">＋ 독서·미디어 기록</button></div><div class="card"><div class="card-head"><h2>기록 보관함</h2><span class="sub">책 · 영화 · 드라마 · 미디어</span></div><div id="media"></div></div></section>
 <div class="notice notice-bottom"><strong>로컬 저장 안내</strong><p>기록은 현재 브라우저에 저장됩니다. 다른 기기와는 자동으로 동기화되지 않습니다.</p></div></main></div><div class="toast" id="toast"></div><div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div><script>
@@ -307,7 +451,7 @@ const KR_YEAR_HOLIDAYS={
 };
 function holidayNamesForDate(iso){let names=[];const mmdd=iso.slice(5);if(KR_FIXED_DAYS[mmdd])names.push(KR_FIXED_DAYS[mmdd]);const year=Number(iso.slice(0,4));if(KR_YEAR_HOLIDAYS[year]?.[iso])names.push(KR_YEAR_HOLIDAYS[year][iso]);return [...new Set(names)].join(' · ')}
 function renderCalendar(){let y=monthCursor.getFullYear(),m=monthCursor.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),mark=new Map();db.tasks.forEach(t=>{if(t.due&&t.kind!=='task'){let xs=mark.get(t.due)||[];xs.push(t);mark.set(t.due,xs)}});document.getElementById('monthLabel').textContent=`${y}년 ${m+1}월`;let cells=['<img class="calendar-snowman-backdrop" src="assets/monthly-snowman.png" alt="" aria-hidden="true">',...Array.from({length:first},()=>'<span></span>')];for(let d=1;d<=n;d++){let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=mark.get(ds)||[],holiday=holidayNamesForDate(ds),weekday=new Date(y,m,d).getDay(),sunday=weekday===0,saturday=weekday===6,classes=[ds===isoToday()?'today':'',ds===selectedDate?'selected':'',holiday?'holiday-date':'',sunday?'sunday':'',saturday?'saturday':''].filter(Boolean).join(' '),label=holiday?`<span class="holiday-name">${esc(holiday)}</span>`:'';cells.push(`<button class="${classes}" ${holiday?`title="${esc(holiday)}"`:''} aria-label="${d}일${holiday?` ${esc(holiday)}`:''}" onclick="selectDate('${ds}')"><span class="date-number">${d}</span>${label}${items.slice(0,2).map(x=>`<span class="event-ribbon" style="--event-color:${safeColor(x.eventColor)}"><i></i>${esc(x.title)}</span>`).join('')}${items.length>2?`<span class="event-ribbon more">+${items.length-2}개 일정</span>`:''}</button>`)}document.getElementById('calendar').innerHTML=cells.join('')}function selectDate(ds){selectedDate=ds;renderCalendar();renderDayTasks()}
-function renderDayTasks(){let ds=selectedDate||isoToday(),items=db.tasks.filter(t=>t.due===ds&&t.kind!=='task');document.getElementById('selectedDayTitle').textContent=`${new Date(ds+'T12:00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})} 일정`;document.getElementById('selectedDateLabel').textContent=ds===isoToday()?'오늘':'선택한 날짜 · 지난날과 다가올 날 모두 기록 가능';document.getElementById('dayTasks').innerHTML=items.length?items.map(t=>`<div class="day-task" style="--event-color:${safeColor(t.eventColor)}" onclick="openTask(db.tasks.find(x=>x.id==='${t.id}'))"><input class="check" type="checkbox" ${t.done?'checked':''} onclick="event.stopPropagation()" onchange="toggleTask('${t.id}',this.checked)"><div><div class="tasktext ${t.done?'done':''}">${esc(t.title)}</div><div class="taskmeta">${esc(t.tags||'일정')} · 예상 ${t.estimate||0}분</div></div></div>`).join(''):'<div class="empty">이 날짜에는 일정이 없어요.<br>＋ 일정 추가를 눌러 간단히 적어보세요.</div>'}function changeMonth(n){monthCursor.setMonth(monthCursor.getMonth()+n);renderCalendar()}
+function renderDayTasks(){let ds=selectedDate||isoToday(),items=db.tasks.filter(t=>t.due===ds&&t.kind!=='task');document.getElementById('selectedDayTitle').textContent=`${new Date(ds+'T12:00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})} 일정`;document.getElementById('selectedDateLabel').textContent=ds===isoToday()?'':'선택한 날짜 · 지난날과 다가올 날 모두 기록 가능';document.getElementById('dayTasks').innerHTML=items.length?items.map(t=>`<div class="day-task" style="--event-color:${safeColor(t.eventColor)}" onclick="openTask(db.tasks.find(x=>x.id==='${t.id}'))"><input class="check" type="checkbox" ${t.done?'checked':''} onclick="event.stopPropagation()" onchange="toggleTask('${t.id}',this.checked)"><div><div class="tasktext ${t.done?'done':''}">${esc(t.title)}</div><div class="taskmeta">${esc(t.tags||'일정')} · 예상 ${t.estimate||0}분</div></div></div>`).join(''):'<div class="empty">이 날짜에는 일정이 없어요.<br>＋ 일정 추가를 눌러 간단히 적어보세요.</div>'}function changeMonth(n){monthCursor.setMonth(monthCursor.getMonth()+n);renderCalendar()}
 function renderTasks(){let q=document.getElementById('search').value.toLowerCase(),f=document.getElementById('filter').value,sort=document.getElementById('sort').value;let a=db.tasks.filter(t=>(t.title+' '+(t.tags||'')).toLowerCase().includes(q)&&(f==='all'||(f==='done'?t.done:!t.done)));a.sort((x,y)=>sort==='priority'?y.priority-x.priority:sort==='created'?x.created-y.created:(x.due||'9999').localeCompare(y.due||'9999')||x.created-y.created);document.getElementById('taskCount').textContent=`${a.length}개 · ${sort==='due'?'마감일순':sort==='priority'?'우선순위순':'등록순'}`;document.getElementById('tasks').innerHTML=a.length?a.map(t=>`<div class="taskrow"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}',this.checked)"><div onclick="openTask(db.tasks.find(x=>x.id==='${t.id}'))" style="cursor:pointer"><div class="tasktext ${t.done?'done':''}">${esc(t.title)}</div><div class="taskmeta">${t.due?fmtDate(t.due)+' · ':''}${esc(t.tags||'태그 없음')} · 예상 ${t.estimate||0}분</div></div><span class="badge ${t.priority>=3?'high':''}">${['','낮음','보통','높음'][t.priority]||'보통'}</span></div>`).join(''):'<div class="empty">아직 할 일이 없어요. 오늘의 작은 일부터 적어볼까요?</div>'}['search','filter','sort'].forEach(x=>{let el=document.getElementById(x);if(el)el.addEventListener('input',renderTasks)});function toggleTask(i,checked){let t=db.tasks.find(x=>x.id===i);if(!t)return;t.done=checked;t.progressMark=checked?"done":"";save();toast(checked?"완료로 표시했어요.":"완료 표시를 해제했어요.")}function renderWeek(){let s=weekStart(),names=['월','화','수','목','금','토','일'];document.getElementById('weekstrip').innerHTML=names.map((n,i)=>{let d=new Date(s);d.setDate(d.getDate()+i);let ds=d.toLocaleDateString('sv-SE');let ts=db.tasks.filter(t=>t.due===ds);return `<div class="daycol ${ds===isoToday()?'focus':''}"><b>${n} · ${d.getDate()}</b>${ts.slice(0,2).map(t=>`<p>${t.done?'✓':'○'} ${esc(t.title)}</p>`).join('')}</div>`}).join('')}function renderGoals(){document.getElementById('goals').innerHTML=db.plans.slice(0,4).map(p=>`<div class="goal"><span>□</span><span>${esc(p.title)}</span><small>${p.priority>=3?'중요':'이번 달'}</small></div>`).join('')||'<div class="empty">＋ 에서 이번 달 목표를 추가해보세요.</div>'}
 function addWeekGoal(){modal(`<h2>이번 주 목표 추가</h2><p>요일별 계획과 별도로 관리할 주간 목표를 적어보세요.</p><form id="goalform" class="form"><div class="field full"><label>목표</label><input name="title" maxlength="140" required placeholder="예: 일주일에 세 번 산책하기"></div></form><div class="actions"><button class="secondary" onclick="closeModal()">취소</button><button class="primary" onclick="saveWeekGoal()">추가</button></div>`)}function saveWeekGoal(){let title=new FormData(document.getElementById('goalform')).get('title')?.trim();if(!title)return;(db.weekGoals||(db.weekGoals=[])).push({title,done:false});closeModal();save()}function toggleWeekGoal(i){db.weekGoals[i].done=!db.weekGoals[i].done;save()}function deleteWeekGoal(i){db.weekGoals.splice(i,1);save()}function openDayTasks(ds){selectedDate=ds;let d=new Date(ds+'T12:00:00').toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}),items=db.tasks.filter(t=>t.kind==='task'&&t.due===ds);modal(`<div class="day-focus-head"><div><div class="eyebrow">DAILY PLAN / ${ds}</div><h2>${d}</h2><p>상태를 표시하고 제목을 눌러 예상 시간과 실제 시간을 기록해 보세요.</p></div><button class="iconbtn" aria-label="닫기" onclick="closeModal()">×</button></div><div class="day-delete-tools"><label><input type="checkbox" onchange="toggleSelectAllDay('${ds}',this.checked)"> 날짜 목록 전체 선택</label><button class="secondary" onclick="deleteSelectedDayTasks('${ds}')">선택 삭제</button><button class="secondary danger" onclick="deleteAllDayTasks('${ds}')">목록 전체 삭제</button></div><div class="day-focus-items">${items.length?items.map(t=>{let mark=t.progressMark||(t.done?'done':''),symbol=mark==='done'?'✓':mark==='progress'?'△':mark==='missed'?'×':'□',run=db.runs.find(r=>r.taskId===t.id);return `<div class="day-focus-item" onclick="editTaskById(&quot;${t.id}&quot;)"><input class="day-select-check" type="checkbox" aria-label="할 일 선택" onclick="event.stopPropagation()" onchange="togglePlanTaskSelection(${t.id},this.checked)" ${selectedPlanTaskIds.has(t.id)?'checked':'' }><button class="progress-mark ${mark}" aria-label="진행 상태 ${mark||'미선택'}" onclick="event.stopPropagation();cyclePlanStatus('${t.id}')">${symbol}</button><div class="focus-task-copy"><b>${esc(t.title)}</b><small>${esc(t.tags||'태그 없음')} · 예상 ${t.estimate||0}분 · ${['','낮음','보통','높음'][t.priority]||'보통'} 우선순위</small></div></div>`}).join(''):'<div class="empty">이 날짜에 계획된 할 일이 없어요.<br>아래에서 새 할 일을 추가할 수 있습니다.</div>'}</div><div class="actions"><button class="secondary" onclick="closeModal()">닫기</button><button class="primary" onclick="openDayTaskForm('${ds}')">＋ 이 날짜에 할 일 추가</button></div>`);document.getElementById('modal').classList.add('day-modal');document.body.classList.add('day-modal-open')}function openDayTaskForm(ds){selectedDate=ds;pendingDayReturn=ds;openTask(null,'task')}function togglePlanTaskSelection(taskId,checked){if(checked)selectedPlanTaskIds.add(taskId);else selectedPlanTaskIds.delete(taskId)}function toggleSelectAllDay(ds,checked){db.tasks.filter(t=>t.kind==='task'&&t.due===ds).forEach(t=>checked?selectedPlanTaskIds.add(t.id):selectedPlanTaskIds.delete(t.id));openDayTasks(ds)}function deleteSelectedDayTasks(ds){let ids=new Set(db.tasks.filter(t=>t.kind==='task'&&t.due===ds&&selectedPlanTaskIds.has(t.id)).map(t=>t.id));if(!ids.size)return toast('삭제할 할 일을 선택해 주세요.');if(!confirm(ids.size+'개의 할 일을 삭제할까요?'))return;db.tasks=db.tasks.filter(t=>!ids.has(t.id));db.runs=db.runs.filter(r=>!ids.has(r.taskId));ids.forEach(id=>selectedPlanTaskIds.delete(id));save();openDayTasks(ds);toast('선택한 할 일을 삭제했어요.')}function deleteAllDayTasks(ds){let ids=new Set(db.tasks.filter(t=>t.kind==='task'&&t.due===ds).map(t=>t.id));if(!ids.size)return toast('삭제할 할 일이 없어요.');if(!confirm(ds+'의 할 일 '+ids.size+'개를 모두 삭제할까요?'))return;db.tasks=db.tasks.filter(t=>!ids.has(t.id));db.runs=db.runs.filter(r=>!ids.has(r.taskId));ids.forEach(id=>selectedPlanTaskIds.delete(id));save();openDayTasks(ds);toast('해당 날짜의 할 일을 모두 삭제했어요.')}function cyclePlanStatus(taskId){let t=db.tasks.find(x=>x.id===taskId);if(!t)return;let order=['','done','progress','missed'];t.progressMark=order[(order.indexOf(t.progressMark||(t.done?'done':''))+1)%order.length];t.done=t.progressMark==='done';save();if(document.body.classList.contains('day-modal-open'))openDayTasks(selectedDate)}function renderPlans(){let compact=window.matchMedia('(max-width:760px)').matches;if(compact)planWeekCursor=weekStart(new Date(mobilePlanDate+'T12:00:00'));let start=new Date(planWeekCursor),days=['월','화','수','목','금','토','일'],end=new Date(start);end.setDate(end.getDate()+6);document.getElementById('planWeekLabel').textContent=compact?new Date(mobilePlanDate+'T12:00:00').toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}):`${start.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})} — ${end.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}`;let tasks=db.tasks.filter(t=>t.kind==='task'&&t.due>=start.toLocaleDateString('sv-SE')&&t.due<=end.toLocaleDateString('sv-SE')).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||a.created-b.created),goals=db.weekGoals||[];document.getElementById('weekGoals').innerHTML=goals.length?goals.map((g,i)=>`<div class="week-task-line"><input class="check" type="checkbox" ${g.done?'checked':''} onchange="toggleWeekGoal(${i})"><span class="${g.done?'tasktext done':''}">${esc(g.title)}</span><button class="iconbtn" onclick="deleteWeekGoal(${i})">×</button></div>`).join(''):'<div class="empty">이번 주 목표를 따로 적어보세요.</div>';document.getElementById('planWeekGrid').innerHTML=days.map((d,i)=>{let date=new Date(start);date.setDate(date.getDate()+i);let ds=date.toLocaleDateString('sv-SE'),items=tasks.filter(t=>t.due===ds),focused=compact?ds===mobilePlanDate:i===((new Date(isoToday()+'T12:00:00').getDay()+6)%7),focusClass=(focused?'mobile-focus':'other-day')+(ds===isoToday()?' today':' not-today');return `<div class="plan-day ${focusClass}" onclick="openDayTasks('${ds}')"><div class="plan-day-head">${d}<br>${date.getDate()}일</div><div class="plan-day-body">${items.map(t=>{let mark=t.progressMark||(t.done?'done':''),symbol=mark==='done'?'✓':mark==='progress'?'△':mark==='missed'?'×':'□';return `<div class="plan-item ${mark==='done'?'done':''}"><button class="progress-mark ${mark}" aria-label="진행 상태: ${mark||'미선택'}" title="눌러 상태 변경" onclick="event.stopPropagation();cyclePlanStatus('${t.id}')">${symbol}</button><span onclick="openTask(db.tasks.find(x=>x.id==='${t.id}'))">${esc(t.title)}</span></div>`}).join('')}</div><button class="plan-day-add" onclick="event.stopPropagation();selectPlanDate('${ds}')">＋ 추가</button></div>`}).join('')}function changePlanWeek(n){if(window.matchMedia('(max-width:760px)').matches){let d=new Date(mobilePlanDate+'T12:00:00');d.setDate(d.getDate()+n);mobilePlanDate=d.toLocaleDateString('sv-SE');planWeekCursor=weekStart(d)}else planWeekCursor.setDate(planWeekCursor.getDate()+n*7);renderPlans()}
 function selectPlanDate(ds){selectedDate=ds;openTask(null,'task')}function renderHabitTracker(){let list=document.getElementById('habitList'),chart=document.getElementById('habitChart'),dateInput=document.getElementById('habitDate');if(!list||!chart||!dateInput)return;if(!dateInput.value)dateInput.value=isoToday();db.habits=Array.isArray(db.habits)?db.habits:[];let selected=dateInput.value||isoToday();list.innerHTML=db.habits.length?db.habits.map(habit=>{let checked=!!habit.completed?.[selected];return `<div class="habit-row"><button type="button" class="habit-toggle ${checked?'is-done':''}" aria-pressed="${checked}" aria-label="${esc(habit.name)} ${checked?'달성 완료':'미달성'}" onclick="toggleHabit('${habit.id}')"><span>${checked?'✓':''}</span></button><span class="habit-name ${checked?'is-done':''}">${esc(habit.name)}</span><button type="button" class="habit-delete" aria-label="${esc(habit.name)} 삭제" title="습관 삭제" onclick="removeHabit('${habit.id}')">×</button></div>`}).join(''):'<p class="habit-empty">습관을 추가하면 날짜별로 달성 여부를 기록할 수 있어요.</p>';let today=new Date(isoToday()+'T12:00:00'),days=[];for(let offset=13;offset>=0;offset--){let d=new Date(today);d.setDate(today.getDate()-offset);let day=d.toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),active=db.habits.filter(h=>!h.createdDate||h.createdDate<=day),done=active.filter(h=>!!h.completed?.[day]).length,rate=active.length?Math.round(done/active.length*100):0;days.push({day,done,total:active.length,rate})}let week=days.slice(-7),weekDone=week.reduce((sum,d)=>sum+d.done,0),weekPossible=week.reduce((sum,d)=>sum+d.total,0);document.getElementById('habitChartSummary').textContent=weekPossible?`최근 7일 ${weekDone}/${weekPossible}회 · ${Math.round(weekDone/weekPossible*100)}%`:'습관을 추가해 그래프를 시작하세요';chart.innerHTML=db.habits.length?days.map(item=>`<div class="habit-chart-column" title="${item.day}: ${item.total?`${item.done}/${item.total}개 달성`:'습관 없음'}"><div class="habit-bar-track"><div class="habit-bar-fill" style="height:${item.rate}%"></div></div><b>${item.total?`${item.done}/${item.total}`:'—'}</b><time>${item.day.slice(5).replace('-','/')}</time></div>`).join(''):'<p class="habit-chart-empty">습관을 추가하면 달성 그래프가 여기에 표시돼요.</p>'}
@@ -483,7 +627,35 @@ function renderJournalArchive(){let host=document.getElementById('journalArchive
 #view-review .habit-empty,#view-review .habit-chart-empty{grid-column:1/-1;margin:0;padding:14px 4px;color:var(--muted);font-size:12px}
 @media(max-width:680px){#view-review .habit-header{align-items:flex-start;flex-direction:column}.habit-date-control input{width:136px!important}#view-review .habit-chart{gap:2px}#view-review .habit-chart-column{height:120px}#view-review .habit-bar-track{height:74px}}
 @media(prefers-reduced-motion:reduce){#view-review .habit-bar-fill{transition:none}}
-</style></style></body></html>
+</style></style><style id="responsive-calendar-characters">
+.calendar>.calendar-snowman-backdrop{left:calc(100% / 7 - 8.5%);bottom:1%;width:17%;height:auto;max-width:none}
+.calendar::before{background-size:31.25% auto;background-position:right 2% bottom 1%}
+@keyframes calendar-puppy-roll{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}28%{transform:translate3d(-1.5%,-.5%,0) rotate(-1.5deg)}56%{transform:translate3d(1.1%,.2%,0) rotate(1.2deg)}78%{transform:translate3d(.5%,-.2%,0) rotate(-.6deg)}}
+</style><style id="calendar-character-contrast">
+.calendar>.calendar-snowman-backdrop{opacity:.72}
+.calendar::before{opacity:.78}
+.calendar button{background:rgba(255,255,255,.48)!important}
+.calendar button:hover{background:rgba(241,244,239,.72)!important}
+.calendar button.selected{background:rgba(237,244,239,.76)!important}
+.calendar button.today:not(.selected){background:rgba(231,239,233,.76)!important}
+</style><style id="monthly-spacing">
+#view-today .month-layout{gap:clamp(14px,1.6vw,22px);align-items:start}
+#view-today .month-layout>.col{gap:clamp(12px,1.25vw,18px);align-content:start}
+#view-today .calendar-card{padding:clamp(14px,1.8vw,24px)}
+#view-today .month-layout>.col>.card{padding:clamp(14px,1.6vw,22px)}
+#view-today .month-layout>.col .card-head{margin-bottom:10px;padding-bottom:8px;gap:8px}
+#view-today .month-layout>.col .empty{padding:16px 4px;margin:0;line-height:1.5}
+#view-today .weather{padding:clamp(12px,1.3vw,18px);gap:12px}
+#view-today .calendar-legend{margin-top:10px}
+@media(max-width:580px){#view-today .month-layout{gap:12px}#view-today .calendar-card{padding:10px}#view-today .month-layout>.col{gap:10px}#view-today .month-layout>.col>.card{padding:14px}#view-today .month-layout>.col .empty{padding:12px 3px}}
+</style></body></html>
+
+
+
+
+
+
+
 
 
 
